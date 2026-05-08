@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>Store Admin</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+
+<body>
+
+<h1>🛒 إدارة المتجر</h1>
+
+<div class="card">
+
+    <input id="name" placeholder="اسم المنتج">
+    <input id="price" placeholder="السعر">
+
+    <button onclick="addItem()">إضافة</button>
+
+</div>
+
+<div id="list"></div>
+
+<script>
+let items = JSON.parse(localStorage.getItem("store")) || [];
+
+// عرض المنتجات
+function render() {
+    let list = document.getElementById("list");
+    list.innerHTML = "";
+
+    items.forEach((item, index) => {
+        list.innerHTML += `
+            <div class="card">
+                <h3>${item.name}</h3>
+                <p>${item.price} ريال</p>
+                <button onclick="removeItem(${index})">حذف</button>
+            </div>
+        `;
+    });
+
+    localStorage.setItem("store", JSON.stringify(items));
+}
+
+// إضافة منتج
+function addItem() {
+    let name = document.getElementById("name").value;
+    let price = document.getElementById("price").value;
+
+    if(name && price) {
+        items.push({ name, price });
+        render();
+    }
+}
+
+// حذف منتج
+function removeItem(i) {
+    items.splice(i, 1);
+    render();
+}
+
+render();
+</script>
+
+</body>
+</html>

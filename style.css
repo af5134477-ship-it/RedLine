@@ -1,0 +1,409 @@
+body {
+    margin: 0;
+    font-family: Arial;
+    background: linear-gradient(135deg,#0f0f1a,#1f1f3a);
+    color: white;
+}
+
+/* 🧱 المحتوى */
+.content {
+    margin-left: 140px;
+    padding: 60px;
+    text-align: center;
+}
+
+/* 🎮 القائمة الجانبية */
+.side-menu {
+    position: fixed;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.side-menu a {
+    width: 130px;
+    padding: 12px;
+    text-decoration: none;
+    color: white;
+    background: rgba(0,0,0,0.7);
+    border-radius: 0 12px 12px 0;
+    transition: 0.3s;
+}
+
+.side-menu a:hover {
+    background: #00ffcc;
+    color: black;
+    transform: translateX(12px);
+}
+
+/* 📜 العنوان */
+.title {
+    font-size: 40px;
+    color: #00ffcc;
+    text-shadow: 0 0 20px #00ffcc;
+}
+
+/* 📦 القوانين */
+.rules {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 40px;
+}
+
+.rule-card {
+    width: 250px;
+    padding: 20px;
+    border-radius: 15px;
+    background: rgba(0,0,0,0.6);
+    box-shadow: 0 0 15px rgba(0,255,204,0.2);
+    transition: 0.3s;
+}
+
+.rule-card:hover {
+    transform: translateY(-10px) scale(1.05);
+    box-shadow: 0 0 25px #00ffcc;
+}
+
+.rule-card h2 {
+    color: #00ffcc;
+}
+
+.rule-card p {
+    color: #ddd;
+}
+
+/* 📊 progress */
+.progress-container {
+    width: 70%;
+    height: 14px;
+    background: #222;
+    border-radius: 20px;
+    margin: 10px auto;
+    overflow: hidden;
+}
+
+#progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg,#00ffcc,#00aaff);
+    transition: width 0.2s ease;
+}
+
+/* ⭐ مهم */
+.important {
+    border: 2px solid #00ffcc;
+    box-shadow: 0 0 15px #00ffcc;
+}
+
+/* ⏱ النص */
+#timerText {
+    color: #00ffcc;
+    text-shadow: 0 0 10px #00ffcc;
+}
+
+/* 🔐 زر معطل */
+#agreeBtn:disabled {
+    background: gray;
+    cursor: not-allowed;
+}
+
+/* ===================================== */
+/* ✨ تحسينات الأزرار (المطلوبة فقط) */
+/* ===================================== */
+
+/* 🔍 البحث */
+.top-bar input,
+#search {
+    padding: 12px 15px;
+    width: 60%;
+    border-radius: 12px;
+    border: 1px solid rgba(0,255,204,0.3);
+    background: rgba(0,0,0,0.4);
+    color: white;
+    outline: none;
+    transition: 0.3s;
+    box-shadow: 0 0 10px rgba(0,255,204,0.1);
+}
+
+.top-bar input:focus,
+#search:focus {
+    border: 1px solid #00ffcc;
+    box-shadow: 0 0 15px #00ffcc;
+}
+
+/* 👤 خانة الاسم */
+.bottom-box input {
+    padding: 12px 15px;
+    width: 200px;
+    border-radius: 12px;
+    border: 1px solid rgba(0,255,204,0.3);
+    background: rgba(0,0,0,0.4);
+    color: white;
+    outline: none;
+    transition: 0.3s;
+}
+
+.bottom-box input:focus {
+    border: 1px solid #00ffcc;
+    box-shadow: 0 0 15px #00ffcc;
+}
+
+/* ✔ زر الموافقة */
+.bottom-box button {
+    padding: 12px 18px;
+    margin-left: 10px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(90deg,#00ffcc,#00aaff);
+    color: black;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+    box-shadow: 0 0 15px rgba(0,255,204,0.3);
+}
+
+.bottom-box button:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 25px #00ffcc;
+}
+.agree-box input,
+.bottom-box input,
+#username {
+    padding: 12px 15px;
+    width: 220px;
+    border-radius: 12px;
+    border: 1px solid rgba(0,255,204,0.4);
+    background: rgba(0,0,0,0.5);
+    color: white;
+    outline: none;
+    transition: 0.3s;
+    text-align: center;
+}
+
+/* ✨ عند الضغط */
+.agree-box input:focus,
+.bottom-box input:focus,
+#username:focus {
+    border: 1px solid #00ffcc;
+    box-shadow: 0 0 15px #00ffcc;
+    transform: scale(1.03);
+}
+.tabs {
+    margin: 15px 0;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* 🎮 أزرار التصنيفات */
+.tabs button {
+    padding: 10px 14px;
+    border: 1px solid rgba(0,255,204,0.3);
+    border-radius: 10px;
+    background: rgba(0,0,0,0.4);
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+    backdrop-filter: blur(5px);
+}
+
+/* ✨ Hover */
+.tabs button:hover {
+    background: #00ffcc;
+    color: black;
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 0 15px #00ffcc;
+}
+
+/* 🔥 الزر النشط (اختياري لو تبغى تطوره بعد) */
+.tabs button.active {
+    background: #00ffcc;
+    color: black;
+    box-shadow: 0 0 20px #00ffcc;
+}
+.agree-box button,
+.bottom-box button,
+#agreeBtn {
+
+    padding: 12px 18px;
+    margin-left: 10px;
+
+    border: none;
+    border-radius: 12px;
+
+    background: linear-gradient(90deg,#00ffcc,#00aaff);
+    color: black;
+
+    font-weight: bold;
+    font-size: 14px;
+
+    cursor: pointer;
+
+    transition: 0.3s ease;
+
+    box-shadow: 0 0 15px rgba(0,255,204,0.3);
+
+    text-transform: uppercase;
+}
+
+/* ✨ Hover */
+.agree-box button:hover,
+.bottom-box button:hover,
+#agreeBtn:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 25px #00ffcc;
+}
+
+/* 🔒 لما يكون مقفل */
+#agreeBtn:disabled {
+    background: #444;
+    color: #999;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
+.store {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 40px;
+}
+
+/* 🧱 كرت المنتج */
+.product-card {
+    width: 220px;
+    padding: 20px;
+    border-radius: 15px;
+
+    background: rgba(0,0,0,0.6);
+    box-shadow: 0 0 15px rgba(0,255,204,0.2);
+
+    transition: 0.3s;
+    text-align: center;
+}
+
+/* ✨ Hover */
+.product-card:hover {
+    transform: translateY(-10px) scale(1.05);
+    box-shadow: 0 0 25px #00ffcc;
+}
+
+/* 💰 السعر */
+.product-card p {
+    color: #00ffcc;
+    font-weight: bold;
+}
+
+/* 🔘 زر الشراء */
+.product-card button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+
+    border: none;
+    border-radius: 10px;
+
+    background: linear-gradient(90deg,#00ffcc,#00aaff);
+    color: black;
+    font-weight: bold;
+
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.product-card button:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 20px #00ffcc;
+}
+/* 🛒 المتجر */
+#store {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 30px;
+}
+
+/* 🧱 كرت المنتج */
+.product-card {
+    width: 220px;
+    padding: 20px;
+    border-radius: 15px;
+
+    background: rgba(0,0,0,0.6);
+    box-shadow: 0 0 15px rgba(0,255,204,0.2);
+
+    text-align: center;
+    transition: 0.3s;
+}
+
+.product-card:hover {
+    transform: translateY(-10px) scale(1.05);
+    box-shadow: 0 0 25px #00ffcc;
+}
+
+/* 💰 السعر */
+.product-card p {
+    color: #00ffcc;
+    font-weight: bold;
+}
+
+/* 🔘 زر الشراء */
+.product-card button {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 10px;
+
+    background: linear-gradient(90deg,#00ffcc,#00aaff);
+    color: black;
+
+    font-weight: bold;
+    cursor: pointer;
+
+    transition: 0.3s;
+}
+
+.product-card button:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 20px #00ffcc;
+}
+
+/* 🧺 السلة */
+.cart-box {
+    background: rgba(0,0,0,0.6);
+    padding: 15px;
+    margin: 20px auto;
+    width: 350px;
+    border-radius: 12px;
+
+    color: #00ffcc;
+    text-align: center;
+
+    box-shadow: 0 0 15px rgba(0,255,204,0.2);
+}
+
+.cart-box button {
+    margin: 5px;
+    padding: 8px 12px;
+
+    border: none;
+    border-radius: 10px;
+
+    background: #00ffcc;
+    cursor: pointer;
+
+    transition: 0.3s;
+}
+
+.cart-box button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 15px #00ffcc;
+}
