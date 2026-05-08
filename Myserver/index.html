@@ -526,7 +526,8 @@ document.addEventListener('keydown', function(event) {
     }
 });
 const CLIENT_ID = '1441185201614229706'; 
-const REDIRECT_URI = window.location.href.split('#')[0];
+// هنا نضع الرابط يدويًا لضمان التطابق 100% مع إعدادات ديسكورد
+const REDIRECT_URI = 'https://af5134477-ship-it.github.io/RedLine/'; 
 
 function loginWithDiscord() {
     const url = `https://discord.com/api/oauth2/authorize?client_id=${CLIENT_ID}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&response_type=token&scope=identify`;
