@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قوانين السيرفر - النسخة الفاخرة</title>
+    <style>
+        :root {
+            --primary: #00ffcc;
+            --secondary: #00aaff;
+            --bg-dark: #0f0f1a;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: radial-gradient(circle at center, #1f1f3a 0%, #0f0f1a 100%);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* تحسين المحتوى */
+        .content { margin-left: 140px; padding: 40px; text-align: center; }
+
+        /* القائمة الجانبية بتأثير زجاجي */
+        .side-menu {
+            position: fixed; top: 50%; left: 0; transform: translateY(-50%);
+            display: flex; flex-direction: column; gap: 15px; z-index: 1000;
+        }
+
+        .side-menu a {
+            width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;
+            background: var(--glass); backdrop-filter: blur(10px);
+            border-radius: 0 15px 15px 0; border: 1px solid rgba(255,255,255,0.1);
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); text-decoration: none; font-size: 20px;
+        }
+
+        .side-menu a:hover { width: 140px; background: var(--primary); color: black; }
+        .side-menu a:hover::after { content: attr(data-name); margin-right: 10px; font-size: 14px; font-weight: bold; }
+
+        /* العنوان المتوهج */
+        .title {
+            font-size: 50px; font-weight: 900; background: linear-gradient(to bottom, #fff, var(--primary));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 15px rgba(0,255,204,0.3));
+        }
+
+        /* البحث الاحترافي */
+        .search-container { position: relative; width: 60%; margin: 0 auto 30px; }
+        #search {
+            width: 100%; padding: 18px 25px; border-radius: 20px; border: 2px solid var(--glass);
+            background: var(--glass); color: white; outline: none; transition: 0.3s;
+            backdrop-filter: blur(15px); font-size: 16px;
+        }
+        #search:focus { border-color: var(--primary); box-shadow: 0 0 25px rgba(0,255,204,0.2); }
+
+        /* الكروت الزجاجية */
+        .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; margin-top: 40px; }
+        
+        .rule-card {
+            background: var(--glass); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1);
+            padding: 30px; border-radius: 25px; transition: 0.4s; position: relative; overflow: hidden;
+            text-align: right; animation: slideUp 0.6s ease forwards;
+        }
+
+        .rule-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            transform: translateX(-100%); transition: 0.5s;
+        }
+
+        .rule-card:hover { transform: translateY(-12px); border-color: var(--primary); background: rgba(255,255,255,0.08); }
+        .rule-card:hover::before { transform: translateX(100%); }
+
+        .rule-card.important { border: 1px solid var(--primary); box-shadow: 0 0 20px rgba(0,255,204,0.1); }
+        .rule-card h2 { color: var(--primary); font-size: 22px; margin-bottom: 15px; }
+        .rule-card p { line-height: 1.6; color: #ccc; }
+
+        /* أزرار التابز */
+        .tabs button {
+            padding: 12px 25px; border-radius: 15px; border: none; background: var(--glass);
+            color: white; cursor: pointer; transition: 0.3s; font-weight: 600;
+        }
+        .tabs button.active { background: var(--primary); color: black; box-shadow: 0 5px 15px rgba(0,255,204,0.4); }
+
+        /* صندوق الموافقة */
+        .agree-box {
+            margin-top: 60px; padding: 40px; background: var(--glass); border-radius: 30px;
+            border: 1px solid rgba(255,255,255,0.1); display: inline-block; width: 100%; max-width: 500px;
+        }
+
+        #username {
+            background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1);
+            padding: 15px; border-radius: 15px; color: white; width: 250px; text-align: center; font-size: 16px;
+        }
+
+        #agreeBtn {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border: none; padding: 15px 35px; border-radius: 15px; font-weight: 900;
+            cursor: pointer; transition: 0.3s; margin-top: 15px;
+        }
+        #agreeBtn:hover:not(:disabled) { transform: scale(1.05); box-shadow: 0 0 30px var(--primary); }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+
+<div class="side-menu">
+    <a href="index.html" data-name="الرئيسية">🏠</a>
+    <a href="index.html" data-name="المتجر">🛒</a>
+    <a href="rules.html" data-name="القوانين">📜</a>
+</div>
+
+<div class="content">
+    <h1 class="title">قوانين مدينة أكسيس</h1>
+    
+    <div class="search-container">
+        <input type="text" id="search" placeholder="ابحث عن قانون..." onkeyup="searchRules()">
+    </div>
+
+    <div class="tabs">
+        <button class="active" onclick="filter('all', this)">الكل</button>
+        <button onclick="filter('general', this)">عام</button>
+        <button onclick="filter('rp', this)">RP</button>
+        <button onclick="filter('police', this)">شرطة</button>
+        <button onclick="filter('gang', this)">عصابات</button>
+    </div>
+
+    <div class="rules" id="rules"></div>
+
+    <div class="agree-box" id="agreeArea">
+        <h2 id="timerText" style="color: var(--primary);">⏱ جاري التحقق من القراءة (5)...</h2>
+        <input type="text" id="username" placeholder="ادخل اسمك الرباعي">
+        <br>
+        <button id="agreeBtn" onclick="agree()" disabled>✔ الموافقة على القوانين</button>
+    </div>
+</div>
+
+<script>
+    const RULES_DATA = [
+        {title: "الاحترام والتقدير", text:"يجب احترام جميع اللاعبين والادارة، أي تطاول يؤدي للتبنيد النهائي.", type:"general", important:true},
+        {title: "تخريب الـ RP", text:"يمنع منعاً باتاً الـ Fail RP أو الـ Power Gaming.", type:"rp", important:true},
+        {title: "هيبة الجهاز الأمني", text:"الاعتداء على مراكز الشرطة بدون خطة مسبقة وموافقة إدارية ممنوع.", type:"police", important:false},
+        {title: "المناطق الآمنة", text:"يمنع ممارسة أي نشاط إجرامي داخل المناطق الآمنة (الجرين زون).", type:"general", important:true},
+        {title: "تصفية الحسابات", text:"القتل العشوائي بدون قصة (RDM) يعرضك للشطب الفوري.", type:"gang", important:true}
+    ];
+
+    function render(list = RULES_DATA) {
+        const box = document.getElementById("rules");
+        box.innerHTML = list.map((r, i) => `
+            <div class="rule-card ${r.type} ${r.important ? 'important' : ''}" style="animation-delay: ${i*0.1}s">
+                <h2>${r.title}</h2>
+                <p>${r.text}</p>
+            </div>
+        `).join('') || `<p style="grid-column: 1/-1;">لا توجد نتائج..</p>`;
+    }
+
+    function searchRules() {
+        const q = document.getElementById("search").value.toLowerCase();
+        render(RULES_DATA.filter(r => r.title.includes(q) || r.text.includes(q)));
+    }
+
+    function filter(type, btn) {
+        document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        render(type === 'all' ? RULES_DATA : RULES_DATA.filter(r => r.type === type));
+    }
+
+    window.onload = () => {
+        if(localStorage.getItem("rulesAccepted")) {
+            document.getElementById("agreeArea").innerHTML = "<h2>✅ أهلاً بك في المدينة!</h2>";
+            return;
+        }
+        let time = 5;
+        const timer = setInterval(() => {
+            if(--time <= 0) {
+                clearInterval(timer);
+                document.getElementById("timerText").innerText = "✨ يمكنك الموافقة الآن";
+                document.getElementById("agreeBtn").disabled = false;
+            } else {
+                document.getElementById("timerText").innerText = `⏱ جاري التحقق من القراءة (${time})...`;
+            }
+        }, 1000);
+    };
+
+    function agree() {
+        const name = document.getElementById("username").value.trim();
+        if(name.length < 5) return alert("الرجاء كتابة الاسم كاملاً!");
+        localStorage.setItem("rulesAccepted", "true");
+        alert("تم قبولك في السيرفر ✅");
+        window.location.reload();
+    }
+
+    render();
+</script>
+
+</body>
+</html>

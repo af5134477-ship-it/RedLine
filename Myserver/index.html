@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RED LINE | المتجر المتكامل</title>
+    <style>
+        :root {
+            --primary: #ff4d4d;
+            --gold: #ffcc00;
+            --success: #2ecc71;
+            --info: #3498db;
+            --bg: #0a0a12;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        body { margin: 0; font-family: 'Segoe UI', sans-serif; background: var(--bg); color: white; min-height: 100vh; overflow-x: hidden; }
+
+        .categories-container { display: flex; justify-content: center; gap: 10px; margin-bottom: 30px; flex-wrap: wrap; }
+        .cat-btn { background: var(--glass); border: 1px solid var(--border); color: white; padding: 10px 20px; border-radius: 50px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .cat-btn.active { background: var(--primary); border-color: var(--primary); }
+        .cat-btn:hover:not(.active) { background: rgba(255, 255, 255, 0.1); }
+
+        #notification-container { position: fixed; top: 20px; left: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+        .toast { min-width: 260px; padding: 15px; border-radius: 12px; color: white; font-weight: bold; animation: slideIn 0.4s ease forwards; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        @keyframes slideIn { from { transform: translateX(-120%); } to { transform: translateX(0); } }
+        .toast.success { background: rgba(46, 204, 113, 0.9); border-left: 5px solid #1db954; }
+        .toast.error { background: rgba(231, 76, 60, 0.9); border-left: 5px solid #c0392b; }
+        .toast.info { background: rgba(52, 152, 219, 0.9); border-left: 5px solid #2980b9; }
+
+        .flash-sale { background: linear-gradient(90deg, #ff0000, #990000); padding: 12px; text-align: center; font-weight: bold; position: sticky; top: 0; z-index: 3000; }
+        .side-menu { position: fixed; top: 50%; right: 0; transform: translateY(-50%); display: flex; flex-direction: column; gap: 10px; z-index: 2000; }
+        .menu-item { width: 55px; height: 55px; background: var(--glass); border-radius: 15px 0 0 15px; display: flex; align-items: center; justify-content: center; font-size: 22px; transition: 0.3s; border: 1px solid var(--border); border-right: none; color: white; cursor: pointer; position: relative; }
+        .menu-item:hover { background: var(--primary); width: 70px; }
+        .user-panel { position: fixed; top: 70px; left: 20px; z-index: 1000; }
+        .balance-card { background: var(--glass); backdrop-filter: blur(10px); padding: 8px 18px; border-radius: 50px; border: 1px solid var(--gold); color: var(--gold); font-weight: bold; }
+
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: none; align-items: center; justify-content: center; z-index: 6000; backdrop-filter: blur(5px); }
+        .modal-content { background: #121220; border: 1px solid var(--primary); width: 90%; max-width: 480px; border-radius: 25px; overflow: hidden; animation: modalFade 0.3s ease; }
+        @keyframes modalFade { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        .modal-header { padding: 15px 20px; background: var(--glass); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .modal-body { padding: 20px; max-height: 450px; overflow-y: auto; text-align: right; }
+
+        .input-field { width: 100%; padding: 12px; background: #1a1a2e; border: 1px solid #333; border-radius: 10px; color: white; margin-bottom: 12px; outline: none; box-sizing: border-box; font-family: inherit; }
+        .input-field:focus { border-color: var(--info); }
+        .btn-action { width: 100%; padding: 15px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+
+        .cart-drawer { position: fixed; top: 0; left: -400px; width: 360px; height: 100%; background: #0d0d16; border-right: 3px solid var(--primary); z-index: 5000; transition: 0.4s; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; }
+        .cart-drawer.active { left: 0; }
+        .cart-items { flex-grow: 1; overflow-y: auto; }
+        .cart-item { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.03); padding: 10px; border-radius: 12px; margin-bottom: 10px; }
+        .cart-item img { width: 45px; height: 45px; border-radius: 8px; object-fit: cover; }
+
+        .coupon-box { background: rgba(255,255,255,0.05); padding: 10px; border-radius: 10px; margin-bottom: 15px; border: 1px dashed #444; }
+        .coupon-row { display: flex; gap: 5px; }
+
+        .content { margin-right: 70px; padding: 30px; text-align: center; }
+        #store-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; max-width: 1200px; margin: 0 auto; }
+        .product-card { background: var(--glass); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; cursor: pointer; transition: 0.3s; }
+        .product-card:hover { transform: translateY(-5px); border-color: var(--primary); }
+        .product-img { width: 100%; height: 180px; object-fit: cover; }
+
+        .success-box { text-align: center; padding: 20px; }
+        .claim-code { background: #1a1a2e; border: 2px dashed var(--gold); padding: 10px; border-radius: 10px; color: var(--gold); font-size: 20px; font-weight: bold; letter-spacing: 2px; margin: 15px 0; }
+        .eta-badge { background: rgba(52, 152, 219, 0.2); color: var(--info); padding: 5px 12px; border-radius: 5px; font-size: 12px; display: inline-block; }
+
+        .status-badge { font-size: 10px; padding: 3px 8px; border-radius: 5px; font-weight: bold; }
+        .status-pending { background: #f39c12; color: #fff; }
+        .status-completed { background: var(--success); color: #fff; }
+        .rating-stars { color: var(--gold); font-size: 14px; margin-top: 5px; }
+
+        @media (max-width: 768px) {
+            .content { margin-right: 0; padding-bottom: 80px; }
+            .side-menu { flex-direction: row; bottom: 0; top: auto; right: 0; width: 100%; transform: none; background: #0d0d16; border-top: 1px solid var(--border); }
+            .menu-item { border-radius: 0; width: 25%; height: 60px; border: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="notification-container"></div>
+
+    <div class="flash-sale">🔥 متجر RED LINE الرسمي - أهلاً بك في عالم الاحتراف</div>
+
+    <div class="side-menu">
+        <div class="menu-item" onclick="location.reload()" title="الرئيسية">🏠</div>
+        <div class="menu-item" onclick="toggleCart()" title="السلة">🛒 <span id="cart-count">0</span></div>
+        <div class="menu-item" onclick="openHistoryModal()" title="سجل المشتريات">📜</div>
+        <div class="menu-item" onclick="openSupportModal()" title="تذكرة دعم">🎫</div>
+    </div>
+
+<div class="user-panel">
+    <div id="login-section">
+        <button onclick="loginWithDiscord()" class="cat-btn" style="background:#5865F2; border:none;">تسجيل دخول 👤</button>
+    </div>
+    <div id="user-info" style="display:none; align-items:center; gap:10px; background:var(--glass); padding:5px 15px; border-radius:50px; border:1px solid var(--border);">
+        <img id="user-avatar" src="" style="width:30px; height:30px; border-radius:50%;">
+        <span id="user-name" style="font-weight:bold; font-size:14px;"></span>
+        <div class="balance-card" style="margin-right:10px; border:none; padding:0;">🟡 <span id="user-coins-display">0</span> RC</div>
+    </div>
+</div>
+
+    <div id="successModal" class="modal">
+        <div class="modal-content" style="border-color: var(--success);">
+            <div class="success-box">
+                <div style="font-size: 50px;">✅</div>
+                <h2 style="color: var(--success); margin: 10px 0;">تم الشراء بنجاح!</h2>
+                <p style="font-size: 14px; color: #ccc;">شكراً لثقتك، طلبك قيد المراجعة الآن.</p>
+                <div id="success-claim-code" class="claim-code">RL-XXXX-X</div>
+                <div class="eta-badge">⏳ وقت التسليم المتوقع: 5 - 15 دقيقة</div>
+                <div id="success-summary" style="margin-top: 15px; font-size: 13px; color: #888; border-top: 1px solid #333; padding-top:10px;"></div>
+                <button onclick="closeModals()" class="btn-action" style="background:var(--success); color:white; margin-top: 20px;">فهمت</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="productModal" class="modal" onclick="if(event.target==this) closeModals()">
+        <div class="modal-content">
+            <img id="m-img" src="" style="width:100%; height:200px; object-fit:cover;">
+            <div class="modal-body">
+                <h2 id="m-title" style="margin:0; color:var(--primary);"></h2>
+                <div id="m-rating" class="rating-stars"></div>
+                <p id="m-price" style="color:var(--gold); font-weight:bold;"></p>
+                <div id="m-feats" style="font-size:13px; color:#ccc; margin-bottom:15px; line-height: 1.6;"></div>
+                <button id="add-btn" class="btn-action" style="background:var(--gold); color: black;">إضافة للسلة 🛒</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="supportModal" class="modal" onclick="if(event.target==this) closeModals()">
+        <div class="modal-content" style="border-color: var(--info);">
+            <div class="modal-header">
+                <h3 style="margin:0; color:var(--info);">🎫 إنشاء تذكرة دعم</h3>
+                <button onclick="closeModals()" style="background:none; border:none; color:white; font-size:24px; cursor:pointer;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="ticket-user" class="input-field" placeholder="اسمك في السيرفر">
+                <select id="ticket-type" class="input-field">
+                    <option value="مشكلة شراء">مشكلة في الشراء 🛒</option>
+                    <option value="بلاغ">بلاغ عن لاعب/خلل ⚠️</option>
+                    <option value="استفسار">استفسار عام ❓</option>
+                </select>
+                <textarea id="ticket-msg" class="input-field" style="height:80px; resize:none;" placeholder="اشرح مشكلتك بالتفصيل..."></textarea>
+                <input type="text" id="ticket-img" class="input-field" placeholder="رابط صورة الإثبات (اختياري)">
+                <button onclick="submitTicket()" id="send-ticket-btn" class="btn-action" style="background:var(--info); color:white;">إرسال التذكرة للديسكورد 🚀</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="historyModal" class="modal" onclick="if(event.target==this) closeModals()">
+        <div class="modal-content" style="border-color: var(--info);">
+            <div class="modal-header">
+                <h3 style="margin:0;">📜 سجل طلباتك وتتبعها</h3>
+                <button onclick="closeModals()" style="background:none; border:none; color:white; font-size:24px; cursor:pointer;">&times;</button>
+            </div>
+            <div id="history-body" class="modal-body"></div>
+        </div>
+    </div>
+
+    <div id="cart-drawer" class="cart-drawer">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 1px solid #333; padding-bottom: 10px;">
+            <h2 style="margin:0;">🛒 السلة</h2>
+            <button onclick="toggleCart()" style="background:none; border:none; color:white; font-size:30px; cursor:pointer;">&times;</button>
+        </div>
+        <div id="cart-items" class="cart-items" style="padding-top: 15px;"></div>
+        <div class="coupon-box">
+            <div style="font-size: 12px; color: #888; margin-bottom: 5px;">كود الخصم:</div>
+            <div class="coupon-row">
+                <input type="text" id="coupon-input" class="input-field" style="margin-bottom:0; padding:8px; font-size:12px;" placeholder="أدخل الكود هنا...">
+                <button onclick="applyCoupon()" style="background:var(--info); border:none; color:white; border-radius:8px; padding:0 15px; cursor:pointer; font-weight:bold;">تطبيق</button>
+            </div>
+            <div id="coupon-status" style="font-size: 11px; margin-top: 5px;"></div>
+        </div>
+        <div style="border-top:1px solid #333; padding-top:15px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                <span style="font-size: 14px; color: #888;">الإجمالي الفرعي:</span>
+                <span id="cart-subtotal" style="color:#fff;">0 RC</span>
+            </div>
+            <div id="discount-row" style="display:none; justify-content:space-between; margin-bottom:5px; color:var(--success);">
+                <span style="font-size: 14px;">خصم الكود:</span>
+                <span id="cart-discount-val">-0 RC</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                <span style="font-weight:bold;">الإجمالي النهائي:</span>
+                <span id="cart-total" style="color:var(--gold); font-weight:bold;">0 RC</span>
+            </div>
+            <button onclick="checkout()" class="btn-action" style="background:var(--success); color:white;">إتمام الشراء ✅</button>
+        </div>
+    </div>
+
+    <div class="content">
+        <h1 style="color:var(--primary); font-size:40px; margin-bottom:10px; letter-spacing: 2px;">RED LINE STORE</h1>
+        <p style="color: #888; margin-bottom: 30px;">اختر باقتك المفضلة وانضم للمحترفين</p>
+        <div class="categories-container" id="categories-bar">
+            <button class="cat-btn active" onclick="filterByCat('all', this)">الكل</button>
+            <button class="cat-btn" onclick="filterByCat('VIP', this)">باقات VIP</button>
+            <button class="cat-btn" onclick="filterByCat('Cars', this)">سيارات</button>
+            <button class="cat-btn" onclick="filterByCat('Other', this)">أخرى</button>
+        </div>
+        <div id="store-grid"></div>
+    </div>
+
+<script>
+    const DISCORD_WEBHOOK = "https://discord.com/api/webhooks/1502025169315565751/DcuJM7JDPqFIrhK9hzcsEinsY5MXy6YURJhao7OZ_MjT7kZ02lDxp66k1TCOC6oEOkTU"; 
+    
+    const defaultProducts = [
+        { id: 1, category: "VIP", name: "حزمة VIP البرونزية", price: 500, img: "https://via.placeholder.com/400x250/1a1a2e/ff4d4d?text=VIP+BRONZE", features: ["سيارة حصرية", "رتبة ديسكورد", "منزل صغير"], rating: 4 },
+        { id: 2, category: "Cars", name: "سيارة Bugatti Chiron", price: 1500, img: "https://via.placeholder.com/400x250/1a1a2e/ff4d4d?text=BUGATTI", features: ["سرعة 450كم/س", "ثبات عالي", "تعديل محرك"], rating: 5 },
+        { id: 3, category: "VIP", name: "منزل فريد (Mansion)", price: 3000, img: "https://via.placeholder.com/400x250/1a1a2e/ff4d4d?text=MANSION", features: ["مسبح خاص", "كراج لـ 10 سيارات", "منطقة هبوط هليكوبتر"], rating: 5 },
+        { id: 4, category: "Other", name: "تغيير اسم الشخصية", price: 100, img: "https://via.placeholder.com/400x250/1a1a2e/ff4d4d?text=NAME+CHANGE", features: ["تغيير فوري", "بدون فقدان البيانات"], rating: 3 }
+    ];
+
+    let userBalance = localStorage.getItem("rc_balance") ? parseInt(localStorage.getItem("rc_balance")) : 5000;
+    let cart = localStorage.getItem("rc_cart") ? JSON.parse(localStorage.getItem("rc_cart")) : [];
+    let currentCategory = 'all';
+    let appliedDiscountPerc = 0;
+
+    function notify(msg, type = "success") {
+        const container = document.getElementById("notification-container");
+        const toast = document.createElement("div");
+        toast.className = `toast ${type}`;
+        toast.innerText = msg;
+        container.appendChild(toast);
+        setTimeout(() => { toast.style.opacity = "0"; setTimeout(() => toast.remove(), 400); }, 3000);
+    }
+
+    function updateBalanceUI() { 
+        document.getElementById("user-coins").innerText = userBalance; 
+    }
+
+    function filterByCat(cat, btn) {
+        currentCategory = cat;
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderStore();
+    }
+
+    function getStars(rating) {
+        return "⭐".repeat(rating) + "☆".repeat(5 - rating);
+    }
+
+    function renderStore() {
+        const grid = document.getElementById("store-grid");
+        let products = JSON.parse(localStorage.getItem("store_products")) || defaultProducts;
+        let filteredProducts = currentCategory === 'all' ? products : products.filter(p => p.category === currentCategory);
+
+        grid.innerHTML = filteredProducts.map(p => `
+            <div class="product-card" onclick="openProduct(${p.id})">
+                <img src="${p.img}" class="product-img">
+                <div style="padding:15px; text-align:right;">
+                    <h4 style="margin:0; font-size: 18px;">${p.name}</h4>
+                    <div class="rating-stars">${getStars(p.rating || 5)}</div>
+                    <span style="color:var(--gold); font-weight:bold;">${p.price} RC</span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function openProduct(id) {
+        let products = JSON.parse(localStorage.getItem("store_products")) || defaultProducts;
+        const p = products.find(x => x.id === id);
+        if(!p) return;
+
+        document.getElementById("m-img").src = p.img;
+        document.getElementById("m-title").innerText = p.name;
+        document.getElementById("m-rating").innerText = getStars(p.rating || 5);
+        document.getElementById("m-price").innerText = p.price + " RC";
+        document.getElementById("m-feats").innerHTML = p.features.map(f => `• ${f}`).join("<br>");
+        document.getElementById("add-btn").onclick = () => { addToCart(p); closeModals(); };
+        document.getElementById("productModal").style.display = "flex";
+    }
+
+    function addToCart(p) {
+        cart.push(p);
+        localStorage.setItem("rc_cart", JSON.stringify(cart));
+        updateCartUI();
+        notify(`تم إضافة ${p.name} للسلة`);
+    }
+
+    function applyCoupon() {
+        const input = document.getElementById("coupon-input").value.trim().toUpperCase();
+        const status = document.getElementById("coupon-status");
+        const coupons = JSON.parse(localStorage.getItem("store_coupons")) || [];
+        const found = coupons.find(c => c.code === input);
+        if (found) {
+            appliedDiscountPerc = parseInt(found.perc);
+            status.innerText = `تم تفعيل خصم ${found.perc}% ✅`;
+            status.style.color = "var(--success)";
+            notify("تم تطبيق الكود بنجاح!");
+        } else {
+            appliedDiscountPerc = 0;
+            status.innerText = "كود غير صالح ❌";
+            status.style.color = "var(--primary)";
+            notify("الكود الذي أدخلته غير موجود", "error");
+        }
+        updateCartUI();
+    }
+
+    function updateCartUI() {
+        const list = document.getElementById("cart-items");
+        let subtotal = 0;
+
+        list.innerHTML = cart.map((item, i) => {
+            subtotal += item.price;
+            return `<div class="cart-item">
+                <img src="${item.img}">
+                <div style="flex-grow:1; font-size:13px;"><b>${item.name}</b><br><span style="color:var(--gold);">${item.price} RC</span></div>
+                <button onclick="removeFromCart(${i})" style="background:none; border:none; color:#ff4d4d; cursor:pointer; font-size:18px;">🗑️</button>
+            </div>`;
+        }).join('');
+
+        let discountVal = Math.floor(subtotal * (appliedDiscountPerc / 100));
+        let finalTotal = subtotal - discountVal;
+
+        document.getElementById("cart-subtotal").innerText = subtotal + " RC";
+        document.getElementById("cart-total").innerText = finalTotal + " RC";
+        document.getElementById("cart-count").innerText = cart.length;
+
+        const dr = document.getElementById("discount-row");
+        if (appliedDiscountPerc > 0) { 
+            dr.style.display = "flex"; 
+            document.getElementById("cart-discount-val").innerText = `-${discountVal} RC (${appliedDiscountPerc}%)`; 
+        }
+        else { dr.style.display = "none"; }
+    }
+
+    function removeFromCart(i) {
+        if (i < 0 || i >= cart.length) return;
+        const removedItem = cart[i];
+        cart.splice(i, 1);
+        localStorage.setItem("rc_cart", JSON.stringify(cart));
+        updateCartUI();
+        notify(`تم حذف ${removedItem.name} من السلة`, "info");
+    }
+
+    function toggleCart() { 
+        document.getElementById("cart-drawer").classList.toggle("active"); 
+    }
+
+    function generateClaimCode() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let code = "RL-";
+        for(let i=0; i<4; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+        code += "-" + chars.charAt(Math.floor(Math.random() * chars.length));
+        return code;
+    }
+
+    async function checkout() {
+        const subtotal = cart.reduce((sum, item) => sum + item.price, 0);
+        const finalTotal = subtotal - Math.floor(subtotal * (appliedDiscountPerc / 100));
+        
+        if(!cart.length) return notify("السلة فارغة!", "error");
+        if(userBalance < finalTotal) return notify("رصيدك لا يكفي", "error");
+
+        userBalance -= finalTotal;
+        localStorage.setItem("rc_balance", userBalance);
+        updateBalanceUI();
+
+        const claimCode = generateClaimCode(); 
+        const orderId = Date.now().toString();
+
+        let adminOrders = JSON.parse(localStorage.getItem("store_orders")) || [];
+        adminOrders.push({
+            id: orderId,
+            user: "لاعب (RL-" + Math.floor(Math.random() * 900) + ")",
+            item: cart.map(i => i.name).join(", "),
+            price: finalTotal,
+            status: "قيد الانتظار",
+            code: claimCode,
+            date: new Date().toLocaleString('ar-EG')
+        });
+        localStorage.setItem("store_orders", JSON.stringify(adminOrders));
+
+        let history = JSON.parse(localStorage.getItem("history")) || [];
+        history.push({ 
+            id: orderId,
+            date: new Date().toLocaleString('ar-EG'), 
+            items: cart.map(i => i.name).join(", "), 
+            price: finalTotal,
+            status: "pending",
+            code: claimCode 
+        });
+        localStorage.setItem("history", JSON.stringify(history));
+        
+
+        // ==================== إرسال الطلب إلى الديسكورد ====================
+        if (DISCORD_WEBHOOK && DISCORD_WEBHOOK !== "https://discord.com/api/webhooks/1502027379055526061/ga2dxgcYuPIbK-P6hkD4r_ya9RgKlcmsas0pyzmREo0590RcepwgNGI87ruISuIBHcZI") {
+            try {
+                await fetch(DISCORD_WEBHOOK, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        embeds: [{
+                            title: "🛒 طلب جديد - RED LINE STORE",
+                            color: 16724787,
+                            description: "طلب جديد تم تقديمه",
+                            fields: [
+                                { name: "👤 العميل", value: adminOrders[adminOrders.length-1].user, inline: true },
+                                { name: "💰 المبلغ", value: `${finalTotal} RC`, inline: true },
+                                { name: "📦 المنتجات", value: cart.map(i => i.name).join("\n"), inline: false },
+                                { name: "🔑 كود التسليم", value: `\`${claimCode}\``, inline: false }
+                            ],
+                            timestamp: new Date().toISOString()
+                        }]
+                    })
+                });
+            } catch(e) {
+                console.log("خطأ في إرسال الديسكورد", e);
+            }
+        }
+        // =================================================================
+
+        document.getElementById("success-claim-code").innerText = claimCode;
+        document.getElementById("success-summary").innerText = "المنتجات: " + cart.map(i => i.name).join(", ");
+        document.getElementById("successModal").style.display = "flex";
+
+        cart = []; 
+        localStorage.removeItem("rc_cart");
+        appliedDiscountPerc = 0; 
+        updateCartUI(); 
+        toggleCart();
+    }
+
+    function openSupportModal() { 
+        document.getElementById("supportModal").style.display = "flex"; 
+    }
+
+    function openHistoryModal() {
+        let orders = JSON.parse(localStorage.getItem("store_orders")) || [];
+        const body = document.getElementById("history-body");
+        
+        body.innerHTML = orders.length ? orders.slice().reverse().map(x => `
+            <div style="background:rgba(255,255,255,0.03); padding:15px; border-radius:12px; margin-bottom:10px; border-right:4px solid ${x.status==='تم القبول'?'var(--success)':'#f39c12'};">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span class="status-badge ${x.status==='تم القبول'?'status-completed':'status-pending'}">
+                        ${x.status}
+                    </span>
+                    <span style="font-size:11px; color:#888;">${x.date}</span>
+                </div>
+                <div style="margin:8px 0; font-weight:bold;">${x.item}</div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="color:var(--gold); font-size:14px;">${x.price} RC</span>
+                    <span style="font-size:10px; color:#555;">Code: ${x.code || 'N/A'}</span>
+                </div>
+            </div>
+        `).join('') : "<p style='text-align:center;'>لا توجد طلبات سابقة.</p>";
+        
+        document.getElementById("historyModal").style.display = "flex";
+    }
+
+    function closeModals() { 
+        document.querySelectorAll('.modal').forEach(m => m.style.display = "none"); 
+    }
+
+    window.onload = () => { 
+        renderStore(); 
+        updateBalanceUI(); 
+        updateCartUI(); 
+    };
+    async function submitTicket() {
+    const user = document.getElementById("ticket-user").value;
+    const type = document.getElementById("ticket-type").value;
+    const msg = document.getElementById("ticket-msg").value;
+    const img = document.getElementById("ticket-img").value;
+
+    if (!user || !msg) {
+        return notify("يرجى إدخال الاسم وتفاصيل المشكلة", "error");
+    }
+
+    const btn = document.getElementById("send-ticket-btn");
+    btn.disabled = true;
+    btn.innerText = "جاري الإرسال...";
+
+    try {
+        await fetch(DISCORD_WEBHOOK, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                embeds: [{
+                    title: "🎫 تذكرة دعم جديدة",
+                    color: 3498187, // لون أزرق
+                    fields: [
+                        { name: "👤 اسم اللاعب", value: user, inline: true },
+                        { name: "📁 النوع", value: type, inline: true },
+                        { name: "📝 الرسالة", value: msg },
+                        { name: "🖼️ رابط الصورة", value: img || "لا يوجد" }
+                    ],
+                    timestamp: new Date().toISOString()
+                }]
+            })
+        });
+        notify("تم إرسال التذكرة بنجاح! سيتم الرد عليك في الديسكورد");
+        closeModals();
+        // تفريغ الحقول
+        document.getElementById("ticket-user").value = "";
+        document.getElementById("ticket-msg").value = "";
+        document.getElementById("ticket-img").value = "";
+    } catch (e) {
+        notify("حدث خطأ أثناء الإرسال، حاول لاحقاً", "error");
+    } finally {
+        btn.disabled = false;
+        btn.innerText = "إرسال التذكرة للديسكورد 🚀";
+    }
+}
+// إغلاق السلة عند الضغط في أي مكان خارجها
+document.addEventListener('mousedown', function(event) {
+    const cartDrawer = document.getElementById('cart-drawer');
+    const sideMenu = document.querySelector('.side-menu');
+    
+    // إذا كانت السلة مفتوحة والضغط تم خارجها وخارج زر السلة نفسه
+    if (cartDrawer.classList.contains('active') && 
+        !cartDrawer.contains(event.target) && 
+        !sideMenu.contains(event.target)) {
+        toggleCart();
+    }
+});
+
+// تحسين إضافي: إغلاق المودالات عند الضغط على زر Escape في الكيبورد
+document.addEventListener('keydown', function(event) {
+    if (event.key === "Escape") {
+        closeModals();
+        if (document.getElementById('cart-drawer').classList.contains('active')) {
+            toggleCart();
+        }
+    }
+});
+const CLIENT_ID = '1441185201614229706'; 
+const REDIRECT_URI = window.location.href.split('#')[0];
+
+function loginWithDiscord() {
+    const url = `https://discord.com/api/oauth2/authorize?client_id=${CLIENT_ID}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&response_type=token&scope=identify`;
+    window.location.href = url;
+}
+
+async function handleAuth() {
+    const fragment = new URLSearchParams(window.location.hash.slice(1));
+    const accessToken = fragment.get('access_token');
+
+    if (accessToken) {
+        try {
+            const response = await fetch('https://discord.com/api/users/@me', {
+                headers: { Authorization: `Bearer ${accessToken}` }
+            });
+            const data = await response.json();
+            localStorage.setItem('discord_user', JSON.stringify(data));
+            displayUser(data);
+            window.history.replaceState({}, document.title, REDIRECT_URI);
+            if(typeof notify === 'function') notify(`أهلاً بك، ${data.username}`);
+        } catch (e) {
+            console.error("Auth Error", e);
+        }
+    } else {
+        const savedUser = localStorage.getItem('discord_user');
+        if (savedUser) displayUser(JSON.parse(savedUser));
+    }
+}
+
+function displayUser(user) {
+    document.getElementById('login-section').style.display = 'none';
+    document.getElementById('user-info').style.display = 'flex';
+    document.getElementById('user-name').innerText = user.username;
+    document.getElementById('user-avatar').src = `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png`;
+    document.getElementById('user-coins-display').innerText = userBalance; 
+}
+
+// تشغيل الفحص عند فتح الصفحة
+window.addEventListener('load', handleAuth);
+</script>
+</body>
+</html>
